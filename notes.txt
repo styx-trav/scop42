@@ -1,0 +1,9 @@
+so far so good
+	shaders class created
+	utils.cpp created
+
+next up ::
+	finish the Object.cpp clean-up (edge sharpening, etc.)
+	get rid of the normalize/normals in utils, just outsource in small batches
+	create texture + window/camera/display classes
+
