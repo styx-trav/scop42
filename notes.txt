@@ -1,9 +1,27 @@
 so far so good
 	shaders class created
 	utils.cpp created
+	texture class created
+	object.cpp clean-up mostly finished
 
 next up ::
-	finish the Object.cpp clean-up (edge sharpening, etc.)
-	get rid of the normalize/normals in utils, just outsource in small batches
-	create texture + window/camera/display classes
+	create manager class with
+		a shader (just one, i think, no need for options)
+		a texture (possible list for future bonuses)
+		an object (possible list for future bonuses)
+		a window
+	we might need an easier access to obj* (public member ? global ?)
+		for the key handling stuff (vertices manipulation)
+	we'll want to relocate the disp/reshape/key stuff to one
+	and the init_vaps somewhere visible (maybe kept with main)
 
+i wonder if we could treat the normals the same way we do vertices
+	rotate when rotate is called
+	no change for translation //only cause light is 0,0,1 atm
+	zoom when zoom ?
+		unsure how we can make it happen
+
+README ::
+	desc + instructions (install/compile/run) + resources
+	.obj parsing checker
+	passing the .obj file as argument (argv[1])

@@ -8,6 +8,6 @@ uniform mat4 projection;
 void main() {
 	gl_Position =  projection * vec4(aPos, 1.0);
 	float costheta = clamp(dot(aNorm, vec3(0, 0, 1.0)), 0, 1);
-	vertColor = costheta * vec3(0.8, 0.8, 0.8) + vec3(0.1, 0.1, 0.1);
+	vertColor = costheta * vec3(0.7, 0.7, 0.7) + vec3(0.1, 0.1, 0.1);
 	texCoord = vec2(aTex);
 }
