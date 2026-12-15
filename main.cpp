@@ -3,6 +3,10 @@
 Manager *m = NULL;
 
 int main(int argc, char **argv) {
+  if (argc != 3) {
+    std::cout << "Please provide exactly two arguments ::\nThe .obj object file name, and the texture image file name.\n";
+    return 0;
+  }
   glutInit(&argc, argv);
   if (glGetError() != GL_NO_ERROR) {
     std::cout << "error glut init\n";
@@ -27,7 +31,7 @@ int main(int argc, char **argv) {
   //  clicking on the window 'x' button
   //  glutCloseFunc(&exit_al);
   //management init :: obj, shaders, texture
-  if (!m->init((char*)"42.obj", (char*)"vertshader.glsl", (char*)"fragshader.glsl", (char*)"sunset.jpeg"))
+  if (!m->init(argv[1], (char*)"vertshader.glsl", (char*)"fragshader.glsl", argv[2]))
     exit_all();
   //start the loop
   glutMainLoop();

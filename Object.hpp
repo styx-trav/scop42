@@ -28,7 +28,7 @@ class Object {
     float midz;
     //functions
       //inits
-    void add_vert(std::string line);
+    bool add_vert(std::string line);
     void face_dup();
     void find_center();
     bool init_buffers();

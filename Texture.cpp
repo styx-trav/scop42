@@ -65,6 +65,6 @@ bool Texture::init(char *filename) {
     return false;
   }
   
-  std::cout << "minmap activated\n";
+  std::cout << "texture minmap successfully activated\n";
   return true;
 }

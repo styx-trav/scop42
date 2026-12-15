@@ -1,14 +1,22 @@
 #include "Object.hpp"
 
-void Object::add_vert(std::string line) {
+bool Object::add_vert(std::string line) {
   std::stringstream s(line);
   std::string str;
   getline(s, str, ' ');
   if (str == "v") {
     float *mat = (float*)calloc(3, sizeof(float));
+    if (!mat) { std::cout << "malloc error\n"; return false; }
     for (int i = 0; i != 3; i++) {
       getline(s, str, ' ');
-      mat[i] = std::stof(str);
+      if (str == "|" || str == ",")
+        getline(s, str, ' ');
+      try {
+        mat[i] = std::stof(str);
+      } catch (std::exception &e) {
+        free(mat);
+        return false;
+      }
     }
     verts.push_back(mat);
   }
@@ -17,20 +25,37 @@ void Object::add_vert(std::string line) {
     std::vector<unsigned int> mat1;
     for (int i = 0; i != 3; i++) {
       getline(s, str, ' ');
-      mat.push_back(std::stoi(str) -1);
+      if (str == "|" || str == ",")
+        getline(s, str, ' ');
+      try {
+        mat.push_back(std::stoi(str) -1);
+      } catch (std::exception &e) {
+        return false;
+      }
+      if (std::stoi(str) -1 < 0 || mat[i] >= verts.size())
+        return false;
     }
     if (!s.eof()) {
       getline(s, str, ' ');
-      if (!str.empty() && std::stoi(str) != 0) {
+      if (str == "|" || str == ",")
+        getline(s, str, ' ');
+      if (!str.empty()) {
         mat1.push_back(mat[0]);
         mat1.push_back(mat[2]);
-        mat1.push_back(std::stoi(str) -1);
+        try {
+          mat1.push_back(std::stoi(str) -1);
+        } catch (std::exception &e) {
+          return false;
+        }
+        if (std::stoi(str) -1 < 0 || mat1[2] >= verts.size())
+          return false;
       }
     }
     l.push_back(mat);
     if (mat1.size() != 0)
       l.push_back(mat1);
   }
+  return true;
 }
 
 Object::Object(char *filename) {
@@ -40,10 +65,19 @@ Object::Object(char *filename) {
     while (!reader.eof()) {
       getline(reader, line);
       if (line.empty()) { break ; }
-      this->add_vert(line);
+      if (!this->add_vert(line)) {
+        for (lister::iterator it = verts.begin(); it != verts.end(); it++) {
+          free(*it);
+        }
+        while (!verts.empty()) { verts.pop_back(); }
+        std::cout << "error .obj file parsing\n";
+        break ;
+      }
     }
     reader.close();
   }
+  else
+    std::cout << "error .obj file reading\n";
   status = 0;
   indices = NULL;
   vertices = NULL;
@@ -52,7 +86,6 @@ Object::Object(char *filename) {
   midz = 0.0f;
   ind_buf = 0;
   vert_buf = 0;
-  std::cout << "object created\n";
 }
 
 Object::~Object() {

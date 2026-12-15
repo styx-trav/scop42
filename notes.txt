@@ -5,15 +5,8 @@ so far so good
 	object.cpp clean-up mostly finished
 
 next up ::
-	create manager class with
-		a shader (just one, i think, no need for options)
-		a texture (possible list for future bonuses)
-		an object (possible list for future bonuses)
-		a window
-	we might need an easier access to obj* (public member ? global ?)
-		for the key handling stuff (vertices manipulation)
-	we'll want to relocate the disp/reshape/key stuff to one
-	and the init_vaps somewhere visible (maybe kept with main)
+	maybe get rid of the terminal messages ?
+		it doesn't exp. say, but it looks a bit messy
 
 i wonder if we could treat the normals the same way we do vertices
 	rotate when rotate is called
@@ -25,3 +18,8 @@ README ::
 	desc + instructions (install/compile/run) + resources
 	.obj parsing checker
 	passing the .obj file as argument (argv[1])
+
+207,581 bytes in 2,714 blocks
+//just init i think
+234,883 bytes in 3,101 blocks
+//full inits + current destroy/deletes
