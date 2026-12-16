@@ -1,25 +1,39 @@
-so far so good
-	shaders class created
-	utils.cpp created
-	texture class created
-	object.cpp clean-up mostly finished
-
 next up ::
-	maybe get rid of the terminal messages ?
+	maybe get rid of the terminal success messages ?
 		it doesn't exp. say, but it looks a bit messy
-
-i wonder if we could treat the normals the same way we do vertices
-	rotate when rotate is called
-	no change for translation //only cause light is 0,0,1 atm
-	zoom when zoom ?
-		unsure how we can make it happen
+	soft edges mode
+		we could keep a map<unsgined int, vec<unsigned int>>
+			with key == first face met
+			//and same with the other faces
+			and vec == { face dupes }
+			we only keep the dupes where the angle is below as calc-ed
+		then when calculating the normals ::
+			add to all vertices linked through the map
+			then go through the list and normalize
+	color mode
+		uniform color ? triple face color ?
+		rename isTex to version to reflect the options flip through
+		key d (disco) to toggle on/off
+	multiple objects
+		list of objects instead of one pointer
+		when parsing an additional object
+			find widest rayon (dist from center) of it
+			move each object to the left/right of center by that
+		then use a key (arrow ? else ?) to toggle the objects on/off
+	multiple textures
+		list of textures instead of one pointer
+		use h to toggle on/off and p (or sthg) to flip through the list
+	concave faces
+		when parsing the object, calc the area of the face
+		if above a (chosen) number, break that face into three ::
+			0,1,mid
+			1,2,mid
+			2,0,mid
+		this "should" be enough
+	non-stretch texture
+		texture coords are calculated based on the triangle vertices
 
 README ::
 	desc + instructions (install/compile/run) + resources
-	.obj parsing checker
-	passing the .obj file as argument (argv[1])
-
-207,581 bytes in 2,714 blocks
-//just init i think
-234,883 bytes in 3,101 blocks
-//full inits + current destroy/deletes
+	install needs work + details
+	tune-up + md conversion
