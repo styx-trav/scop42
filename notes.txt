@@ -1,5 +1,5 @@
 next up ::
-	key reorg + readme
+	key reorg
 	maybe get rid of the terminal success messages ?
 		it doesn't exp. say, but it looks a bit messy
 	soft edges mode
@@ -32,7 +32,7 @@ next up ::
 			2,0,mid
 		this "should" be enough
 	non-stretch texture
-		texture coords are calculated based on the triangle vertices
+		texture coords are calculated based on the triangle shape/size
 
 README ::
 	desc + instructions (install/compile/run) + resources

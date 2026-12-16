@@ -17,4 +17,7 @@ fclean:	clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+config:
+	bash ./config.sh 
+
+.PHONY: all clean fclean re config
