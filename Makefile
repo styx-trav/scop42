@@ -2,12 +2,13 @@ CC=g++
 NAME=scop
 CFLAGS=-Wall -Werror -Wextra
 LIBS=-lGLU -lglut -lGL
-SRC=main.cpp aux.cpp Manager.cpp Object.cpp Texture.cpp Shaders.cpp utils.cpp
+SRC=main.cpp utils/aux.cpp classes/Manager.cpp classes/Object.cpp classes/Texture.cpp classes/Shaders.cpp utils/utils.cpp
+INC=./includes
 
 all: $(NAME)
 
 $(NAME): $(SRC)
-	$(CC) $(CFLAGS) -o $(NAME) $(SRC) $(LIBS)
+	$(CC) $(CFLAGS) -o $(NAME) $(SRC) $(LIBS) -I$(INC)
 
 clean:
 	rm -f $(NAME)

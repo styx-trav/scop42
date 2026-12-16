@@ -27,11 +27,8 @@ int main(int argc, char **argv) {
   glutReshapeFunc(&reshaper);
   //key catch events
   glutKeyboardFunc(&mykey);
-  //ELEPHANT :: couldnt fix
-  //  clicking on the window 'x' button
-  //  glutCloseFunc(&exit_al);
   //management init :: obj, shaders, texture
-  if (!m->init(argv[1], (char*)"vertshader.glsl", (char*)"fragshader.glsl", argv[2]))
+  if (!m->init(argv[1], (char*)"./shaders/vertshader.glsl", (char*)"./shaders/fragshader.glsl", argv[2]))
     exit_all();
   //start the loop
   glutMainLoop();
