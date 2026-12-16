@@ -1,7 +1,7 @@
 next up ::
 	maybe get rid of the terminal success messages ?
 		it doesn't exp. say, but it looks a bit messy
-	soft edges mode
+	soft edges fix (automatic, not mode)
 		we could keep a map<unsgined int, vec<unsigned int>>
 			with key == first face met
 			//and same with the other faces
@@ -12,6 +12,7 @@ next up ::
 			then go through the list and normalize
 	color mode
 		uniform color ? triple face color ?
+		maybe we can key rgb for adding 0.1 to each (||subtract from the other two)
 		rename isTex to version to reflect the options flip through
 		key d (disco) to toggle on/off
 	multiple objects
