@@ -1,5 +1,4 @@
 next up ::
-	key reorg
 	maybe get rid of the terminal success messages ?
 		it doesn't exp. say, but it looks a bit messy
 	soft edges mode

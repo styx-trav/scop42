@@ -30,13 +30,13 @@ Once freeGLUT is installed, this project can easily be used by running the comma
 > Note : not all images will be compatible with the stbi version provided with this project. Supported formats are listed in the file stb_images.h and include both .jpeg and .png.
 		
 While the program is running, to manipulate the object, use the following keys :
-- (a,e) -> rotation (back,forth) around its z-axis
+- (a,d) -> rotation (back,forth) around its z-axis
 - (t,u) -> rotation (left,right) around its y-axis
-- (w,c) -> rotation (top,bottom) around its x-axis
-- 'o' -> move up
-- 'k' -> move left
-- 'l' -> move down
-- 'm' -> move right
+- (z,c) -> rotation (top,bottom) around its x-axis
+- 'i' -> move up
+- 'j' -> move left
+- 'k' -> move down
+- 'l' -> move right
 - '-' -> move back
 - '+' -> move forward
 - 'h' -> toggle texture on/off the object's faces

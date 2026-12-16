@@ -24,10 +24,10 @@ void mykey(unsigned char key, int x, int y) {
     case 'a':
       obj->rotatez(-a);
       break ;
-    case 'e':
+    case 'd':
       obj->rotatez(a);
       break ;
-    case 'w':
+    case 'z':
       obj->rotatex(-a);
       break ;
     case 'c':
@@ -39,16 +39,16 @@ void mykey(unsigned char key, int x, int y) {
     case 'u':
       obj->rotatey(a);
       break ;
-    case 'o':
+    case 'i':
       obj->tr_y(a);
       break ;
-    case 'l':
+    case 'k':
       obj->tr_y(-a);
       break ;
-    case 'k':
+    case 'j':
       obj->tr_x(-a);
       break ;
-    case 'm':
+    case 'l':
       obj->tr_x(a);
       break ;
     case '+':
