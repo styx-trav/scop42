@@ -10,7 +10,7 @@ class Manager {
   private:
     int window;
     bool status;
-    bool istex;
+    int istex;
     //our pointers
     Shaders *shader;
     Texture *tex;

@@ -1,20 +1,6 @@
 next up ::
 	maybe get rid of the terminal success messages ?
 		it doesn't exp. say, but it looks a bit messy
-	soft edges fix (automatic, not mode)
-		we could keep a map<unsgined int, vec<unsigned int>>
-			with key == first face met
-			//and same with the other faces
-			and vec == { face dupes }
-			we only keep the dupes where the angle is below as calc-ed
-		then when calculating the normals ::
-			add to all vertices linked through the map
-			then go through the list and normalize
-	color mode
-		uniform color ? triple face color ?
-		maybe we can key rgb for adding 0.1 to each (||subtract from the other two)
-		rename isTex to version to reflect the options flip through
-		key d (disco) to toggle on/off
 	multiple objects
 		list of objects instead of one pointer
 		when parsing an additional object
@@ -38,3 +24,20 @@ README ::
 	desc + instructions (install/compile/run) + resources
 	install needs work + details
 	tune-up + md conversion
+
+
+soft edges fix ::
+	have our map<un. int, vec<un. int>> be representative of our duped verts
+		we only need the first met 
+		_and_ we only need the small angles face normals kept
+	once we have this map, when we update our normals ::
+		update as normal, once and normalized on every face
+		then iterate over the map and average out the values
+testing testing...
+	achieved to the best version were going to get i should think
+
+color mode ::
+	uniform color
+	rename isTex to version to reflect the options flip through
+	key p (purple) to toggle on/off
+achieved single uniform purple color

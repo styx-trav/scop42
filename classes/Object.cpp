@@ -107,47 +107,135 @@ Object &Object::operator=(Object &other) { if (this != &other) { midx = 0.0f; } 
 //initial°/value checkup :: center, duplications, buffer inits, texcoords setup
 bool Object::init() {
   this->find_center();
-  this->face_dup();
+  if (!this->face_dup()) { return false; }
   if (!this->init_buffers()) { return false; }
-  this->add_texcoords();
+  this->add_greycoords();
   this->update_normals();
   return true;
 }
 
+//non-object static function to decide how sharp the edge is ::
+bool small_angle(float *n, float *v) {
+  unsigned int x = 0;
+  unsigned int y = 1;
+  unsigned int z = 2;
+  //finding the angle between two vectors is easily described through
+  //cos(angle) == (dot(a,b)) / (|a| * |b|)
+  float dot = n[x]*v[x] + n[y]*v[y] + n[z]*v[z];
+  float a = sqrt(n[x]*n[x] + n[y]*n[y] + n[z]*n[z]);
+  float b = sqrt(v[x]*v[x] + v[y]*v[y] + v[z]*v[z]);
+  float angle = acos(dot/(a*b));
+  if (angle <= 1.4) { return true; }
+  return false;
+}
+
 //face duplication function (one face per vertex)
-void Object::face_dup() {
+bool Object::face_dup() {
   std::vector<bool> dupes;
-  unsigned int a, b, c;
+  std::vector<float*> normals;
+  unsigned int a, b, c, s;
+  float *n;
   //first, normals setup (initialize at false)
   for (lister::iterator it = verts.begin(); it != verts.end(); it++) {
+    n = (float*)calloc(sizeof(float), 3);
+    if (!n) { std::cout << "malloc error\n"; break ; }
     dupes.push_back(false);
+    normals.push_back(n);
   }
+  if (verts.size() == normals.size())
+    n = (float*)calloc(sizeof(float), 3);
+  else
+    n = NULL;
+  //in case of malloc error, n will be NULL here
+  if (!n) {
+    std::cout << "malloc error\n";
+    for (lister::iterator it = normals.begin(); it != normals.end(); it++) {
+      free(*it);
+    }
+    return false ;
+  }
+  //now we start actually calculating
   for (liste::iterator it = l.begin(); it != l.end(); it++) {
     a = (*it)[0];
     b = (*it)[1];
     c = (*it)[2];
+    //store the face normal in n
+    normal_calc(n, verts[a], verts[b], verts[c]);
     //if this vertex is already in use, we duplicate (one for each face)
     if (dupes[a]) {
       verts.push_back(vecdup(verts[a]));
-      (*it)[0] = verts.size()-1;
+      s = verts.size() -1;
+      (*it)[0] = s;
+      //if the angle is small enough to soften the edge, we add it to our map
+      if (small_angle(n, normals[a])) {
+        if (duper.count(a))
+          duper[a].push_back(s);
+        else
+          duper.insert(std::pair<unsigned int, std::vector<unsigned int> >(a, { s }));
+        //and we average out the current normal for an accurate future reading
+        normals[a][0] += n[0];
+        normals[a][1] += n[1];
+        normals[a][2] += n[2];
+        normalize(normals[a]);
+      }
     }
-    //or its the first pass
-    else
+    //else its the first pass
+    else {
       dupes[a] = true;
+      normals[a][0] = n[0];
+      normals[a][1] = n[1];
+      normals[a][2] = n[2];
+    }
     //then repeat for edges on vertex b, c
     if (dupes[b]) {
       verts.push_back(vecdup(verts[b]));
-      (*it)[1] = verts.size()-1;
+      s = verts.size() -1;
+      (*it)[1] = s;
+      if (small_angle(n, normals[b])) {
+        if (duper.count(b))
+          duper[b].push_back(s);
+        else
+          duper.insert(std::pair<unsigned int, std::vector<unsigned int> >(b, { s }));
+        normals[b][0] += n[0];
+        normals[b][1] += n[1];
+        normals[b][2] += n[2];
+        normalize(normals[b]);
+      }
     }
-    else
+    else {
       dupes[b] = true;
+      normals[b][0] = n[0];
+      normals[b][1] = n[1];
+      normals[b][2] = n[2];
+    }
     if (dupes[c]) {
       verts.push_back(vecdup(verts[c]));
-      (*it)[2] = verts.size()-1;
+      s = verts.size() -1;
+      (*it)[2] = s;
+      if (small_angle(n, normals[c])) {
+        if (duper.count(c))
+          duper[c].push_back(s);
+        else
+          duper.insert(std::pair<unsigned int, std::vector<unsigned int> >(c, { s }));
+        normals[c][0] += n[0];
+        normals[c][1] += n[1];
+        normals[c][2] += n[2];
+        normalize(normals[c]);
+      }
     }
-    else
+    else {
       dupes[c] = true;
+      normals[c][0] = n[0];
+      normals[c][1] = n[1];
+      normals[c][2] = n[2];
+    }
   }
+  //then free our normals (calculated for this setup only)
+  free(n);
+  for (lister::iterator it = normals.begin(); it != normals.end(); it++) {
+    free(*it);
+  }
+  return true;
 }
 
 //inits our midx, midy, midz values
@@ -282,6 +370,21 @@ void Object::update_normals() {
     vertices[c + y] = n[y];
     vertices[c + z] = n[z];
   }
+  //and now we soften according to our map like so, by averaging our chosen normals
+  for (mymap::iterator it = duper.begin(); it != duper.end(); it++) {
+    a = it->first * 8 + 3;
+    for (std::vector<unsigned int>::iterator itt = it->second.begin(); itt != it->second.end(); itt++) {
+      vertices[a + x] += vertices[*itt * 8 + 3 + x];
+      vertices[a + y] += vertices[*itt * 8 + 3 + y];
+      vertices[a + z] += vertices[*itt * 8 + 3 + z];
+      normalize(&vertices[a]);
+    }
+    for (std::vector<unsigned int>::iterator itt = it->second.begin(); itt != it->second.end(); itt++) {
+      vertices[*itt * 8 + 3 + x] = vertices[a + x];
+      vertices[*itt * 8 + 3 + y] = vertices[a + y];
+      vertices[*itt * 8 + 3 + z] = vertices[a + z];
+    }
+  }
 }
 
 bool Object::init_buffers() {
@@ -371,6 +474,19 @@ void Object::add_texcoords() {
     vertices[(*it)[1] * 8 + 7] = 0.0;
     vertices[(*it)[2] * 8 + 6] = 0.5;
     vertices[(*it)[2] * 8 + 7] = 1.0;
+  }
+}
+
+void Object::add_greycoords() {
+  float c = 0.4f;
+  for(liste::iterator it = l.begin(); it != l.end(); it++) {
+    vertices[(*it)[0] * 8 + 6] = c;
+    vertices[(*it)[1] * 8 + 6] = c;
+    vertices[(*it)[2] * 8 + 6] = c;
+    if (c >= 0.6f)
+      c = 0.4f;
+    else
+      c += 0.15f;
   }
 }
 

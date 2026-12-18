@@ -6,7 +6,7 @@ Manager::Manager(int win) {
   obj = NULL;
   window = win;
   status = false;
-  istex = false;
+  istex = 0;
 }
 
 Manager::~Manager() {
@@ -91,11 +91,24 @@ bool Manager::init(char *objfile, char *v_sfile, char *f_sfile, char *texfile) {
 
 //texture to color || color to texture
 bool Manager::texture_switch() {
-  istex = !istex;
-  if (!istex)
-    glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 0);
-  else
-    glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 1);
+  istex++;
+  if (istex == 3)
+    istex = 0;
+  switch (istex) {
+    case 0:
+      obj->add_greycoords();
+      glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 0);
+      break ;
+    case 1:
+      obj->add_texcoords();
+      glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 1);
+      break ;
+    case 2:
+      glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 2);
+      break ;
+    default:
+      break ;
+  }
   if (glGetError() != GL_NO_ERROR) {
     std::cout << "error tex switch (gluniform)\n";
     return false;
