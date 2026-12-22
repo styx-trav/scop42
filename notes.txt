@@ -1,24 +1,29 @@
 next up ::
 	maybe get rid of the terminal success messages ?
 		it doesn't exp. say, but it looks a bit messy
-	multiple objects
-		list of objects instead of one pointer
-		when parsing an additional object
-			find widest rayon (dist from center) of it
-			move each object to the left/right of center by that
-		then use a key (arrow ? else ?) to toggle the objects on/off
-	multiple textures
-		list of textures instead of one pointer
-		use h to toggle on/off and p (or sthg) to flip through the list
-	concave faces
-		when parsing the object, calc the area of the face
-		if above a (chosen) number, break that face into three ::
-			0,1,mid
-			1,2,mid
-			2,0,mid
-		this "should" be enough
-	non-stretch texture
-		texture coords are calculated based on the triangle shape/size
+	i kind of want to do some lighting changes tbh
+		like a 4862 left up right down
+		to move the actual light source around
+		we'd have a float light_source[3] in Mananger class
+		and our key catchers for 4862 that trigger a
+			bool change_light(int axis, float step)
+			which both updates the private light_source
+			and goes to update the uniform in the shader source code
+	this whole thing implies ::
+		bonus vertshader.glsl
+		bonus Manager.cpp
+		bonus Manager.hpp
+		bonus aux.cpp
+	we also need to check up on the bonus guidelines, think we might have to duplicate
+		all the files anyway (this will likely make it easier to keep anyway)
+		no clear instructions here
+	that should be all of the changes though, we'll just need to use that vec in the shader
+	in the costheta calculation from vertshader.glsl
+	
+	also possibly ?? we could actually input a hexcode and it turns the color of the object
+	glUniform those hexcode values as 255/hexvalue into a objColor vec3f in fragshader.glsl
+		else { fragColor = vec4(vecColor.x*objColor, 1.0); }
+	right now we'll stick to the somewhat decent orange
 
 README ::
 	desc + instructions (install/compile/run) + resources
@@ -34,10 +39,95 @@ soft edges fix ::
 		update as normal, once and normalized on every face
 		then iterate over the map and average out the values
 testing testing...
-	achieved to the best version were going to get i should think
+	achieved to the best version were going to get i should think,
+	not as good as before but still
 
 color mode ::
 	uniform color
 	rename isTex to version to reflect the options flip through
-	key p (purple) to toggle on/off
+	key h for a continuation of 0 (greyscale) 1(tex) and 2(purple uniform)
 achieved single uniform purple color
+
+concave faces ::
+	when parsing the object, calc the area of the face
+	if above a (chosen) number, break that face into three ::
+		0,1,mid
+		1,2,mid
+		2,0,mid
+	this "should" be enough
+	actually i was just misreading the file, it displays just fine idk
+
+non-stretch tex ::
+	calculations would then be ::
+	depending on whether |b-a| or |c-a| is longest
+		that one is our deciding turn
+		then we use the ratio of height to width of the og image
+		to determine where the last point is going to be
+	0,0 -> 0,.5 -> 1,0
+	
+	so, ratio is width/height
+	then for x = 1, an equivalent 1y = 1/ratio
+	or, for y = 1, and equivalent 1x = ratio
+	
+	we'll try it like that for now
+	
+	nope, nope nope nope
+	it's worse, don't want to do it anymore
+
+------------------------------------------------------------------------------------------
+
+i think we're done maybe
+	bonus one has ::
+		wrapped texture
+		blurry grayscale
+		soft edges
+	regular one has no soft edges, it feels like too much (opti and explanation wise both)
+
+the old regular soft edges can be found here
+
+
+//code coming up
+
+//and now we soften according to our map like so, by averaging our chosen normals
+  for (mymap::iterator it = duper.begin(); it != duper.end(); it++) {
+    a = it->first * 8 + 3;
+    for (std::vector<unsigned int>::iterator itt = it->second.begin(); itt != it->second.end(); itt++) {
+      vertices[a + x] += vertices[*itt * 8 + 3 + x];
+      vertices[a + y] += vertices[*itt * 8 + 3 + y];
+      vertices[a + z] += vertices[*itt * 8 + 3 + z];
+      //normalize(&vertices[a]); ELEPHANT normal check
+    }
+    for (std::vector<unsigned int>::iterator itt = it->second.begin(); itt != it->second.end(); itt++) {
+      vertices[*itt * 8 + 3 + x] = vertices[a + x];
+      vertices[*itt * 8 + 3 + y] = vertices[a + y];
+      vertices[*itt * 8 + 3 + z] = vertices[a + z];
+    }
+  }
+ 
+ 
+ //and in the face dup code, add
+ 
+ if (dupes[a]) {
+      verts.push_back(vecdup(verts[a]));
+      s = verts.size() -1;
+      (*it)[0] = s;
+      //if the angle is small enough to soften the edge, we add it to our map
+      if (small_angle(n, normals[a])) {
+        if (duper.count(a))
+          duper[a].push_back(s);
+        else
+          duper.insert(std::pair<unsigned int, std::vector<unsigned int> >(a, { s }));
+        //and we average out the current normal for an accurate future reading
+        normals[a][0] += n[0];
+        normals[a][1] += n[1];
+        normals[a][2] += n[2];
+        normalize(normals[a]);
+      }
+    }
+    //else its the first pass
+    else {
+      dupes[a] = true;
+      normals[a][0] = n[0];
+      normals[a][1] = n[1];
+      normals[a][2] = n[2];
+    }

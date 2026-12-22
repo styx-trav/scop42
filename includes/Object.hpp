@@ -10,14 +10,12 @@
 
 typedef std::vector<float *> lister;
 typedef std::list<std::vector<unsigned int> > liste;
-typedef std::map<unsigned int, std::vector<unsigned int> > mymap;
 
 class Object {
   private:
     int status;
     //vertices and indices, container ver.
     std::vector<float*> verts;
-    std::map<unsigned int, std::vector<unsigned int> > duper;
     std::list<std::vector<unsigned int> > l;
     //actual buffers
     float *vertices;

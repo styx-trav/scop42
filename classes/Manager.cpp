@@ -76,8 +76,10 @@ bool Manager::init(char *objfile, char *v_sfile, char *f_sfile, char *texfile) {
   if (!tex->init(texfile))
     return false;
   obj = new Object(objfile);
-  if (obj->empty())
+  if (obj->empty()) {
+    std::cout << "no vertices or indexes read in the obj file\n";
     return false;
+  }
   if (!obj->init())
     return false;
   if (!set_vaps())
@@ -89,25 +91,17 @@ bool Manager::init(char *objfile, char *v_sfile, char *f_sfile, char *texfile) {
   return true;
 }
 
-//texture to color || color to texture
+//texture to color to gray-scale
 bool Manager::texture_switch() {
-  istex++;
-  if (istex == 3)
-    istex = 0;
-  switch (istex) {
-    case 0:
-      obj->add_greycoords();
-      glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 0);
-      break ;
-    case 1:
-      obj->add_texcoords();
-      glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 1);
-      break ;
-    case 2:
-      glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 2);
-      break ;
-    default:
-      break ;
+  if (istex == 0) {
+    istex++;
+    obj->add_texcoords();
+    glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 1);
+  }
+  else {
+    istex--;
+    obj->add_greycoords();
+    glUniform1i(glGetUniformLocation(shader->shaderpgm, "istex"), 0);
   }
   if (glGetError() != GL_NO_ERROR) {
     std::cout << "error tex switch (gluniform)\n";

@@ -1,5 +1,14 @@
 #include "utils.hpp"
 
+//get the vector size between two vertices
+float vec_size(float *a, float *b) {
+  float x,y,z;
+  x = b[0] - a[0];
+  y = b[1] - a[1];
+  z = b[2] - a[2];
+  return (sqrt(x*x+y*y+z*z));
+}
+
 //divides a vector by its length so now vec.length == 1
 void normalize(float *n) {
   float sizer = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
@@ -12,7 +21,7 @@ void normalize(float *n) {
 }
 
 //calculates a triangle face normal based on its three vertices
-void normal_calc(float *n, float *a, float *b, float *c) {
+void normal_calc(float *n, float *a, float *b, float *c, bool norm) {
   unsigned int x = 0;
   unsigned int y = 1;
   unsigned int z = 2;
@@ -29,8 +38,9 @@ void normal_calc(float *n, float *a, float *b, float *c) {
   n[x] = u[y] * v[z] - u[z] * v[y];
   n[y] = u[z] * v[x] - u[x] * v[z];
   n[z] = u[x] * v[y] - u[y] * v[x];
-  //and normalization 
-  normalize(n);
+  //and normalization
+  if (norm)
+    normalize(n);
 }
 
 float *vecdup(float *v) {

@@ -40,6 +40,27 @@ While the program is running, to manipulate the object, use the following keys :
 - '-' -> move back
 - '+' -> move forward
 - 'h' -> toggle texture on/off the object's faces
+
+### Bonus version
+
+The bonus version of this project has a couple of added/differing quirks :
+- the texture will be wrapped around the object instead of stretched upon every face of it ;
+- face edges will be softened when possible during the rendering ;
+- the 'h' key will now cycle through gray-scale faces, texture, and a uniform orange color ;
+- the position of the light source will be affected by keyboard input.
+
+To compile this version of the project, you can use :
+- make bonus : to compile the program ;
+- make bonus_clean : to delete the compiled program ;
+- make bonus_re : to delete the compiled program and re-compile it.
+
+To manipulate the light source, use the following keys :
+- '8' -> move up
+- '4' -> move left
+- '2' -> move down
+- '6' -> move right
+
+All the interactions and features available in the core of the project are still present in this extended version. It should be noted that the gray-scale mode is not as well rendered (blurry) as a result of the edge softening when calculating the normal of an object's vertices. Every other feature transfers just as well.
 	
 ## Instructions
 
